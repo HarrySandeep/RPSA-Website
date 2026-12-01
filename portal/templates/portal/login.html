@@ -1,0 +1,6 @@
+{% extends 'portal/base.html' %}{% block title %}Login – RPSA{% endblock %}{% block content %}
+<div class="card formcard" style="max-width:460px"><h2>Login / लॉगिन</h2>
+<form method="post">{% csrf_token %}{{ form.non_field_errors }}
+{% include 'portal/_field.html' with f=form.username %}{% include 'portal/_field.html' with f=form.password %}
+<p style="margin-top:18px"><button class="btn" style="width:100%">Login</button></p></form>
+<p class="help" style="text-align:center">नया आवेदक? <a href="{% url 'register' %}">यहाँ पंजीकरण करें</a></p></div>{% endblock %}

@@ -1,0 +1,17 @@
+{% extends 'portal/base.html' %}{% block title %}Niyukti Patra – {{ app.name_en }}{% endblock %}{% block content %}
+<div class="page-title"><h1>{% if app.letter_issued %}Change{% else %}Issue{% endif %} Niyukti Patra</h1><p>{{ app.name_en }}</p></div>
+<div class="card"><div class="detail"><img src="{{ app.photo.url }}" alt="photo"><dl>
+<dt>Name / नाम</dt><dd>{{ app.name_en }} / {{ app.name_hi }}</dd><dt>Designation / पद</dt><dd>{{ app.designation_hi }}</dd>
+<dt>District / जिला</dt><dd>{{ app.district }} / {{ app.district_hi }}</dd><dt>Ref No.</dt><dd>{{ app.letter_ref }}</dd>
+<dt>Date</dt><dd>{{ app.issue_date|date:"d/m/Y" }} (approval date)</dd></dl></div>
+<form method="post" id="f" style="margin-top:14px">{% csrf_token %}
+<h3 style="margin-bottom:4px">Copy to (प्रतिलिपि): police officer</h3>
+<p class="help">{% if is_default_commissionerate %}इस जिले में Police Commissionerate है, इसलिए <b>पुलिस आयुक्त</b> चुना गया है।{% else %}इस जिले में Police Commissionerate नहीं है, इसलिए <b>पुलिस अधीक्षक</b> चुना गया है।{% endif %} जरूरत हो तो बदल सकते हैं।</p>
+{% for value, label in choices %}<label style="font-weight:500;font-size:15px"><input type="radio" name="police" value="{{ value }}" style="width:auto;margin-right:6px" {% if value == current %}checked{% endif %}> {{ label }}</label>{% endfor %}
+<div class="bar" style="margin-top:14px"><button class="btn green">{% if app.letter_issued %}Save change{% else %}Issue Niyukti Patra{% endif %}</button><a class="btn gray" href="{% url 'letters' %}">Back</a></div></form></div>
+<div class="card"><h2>Preview</h2><iframe id="pv" src="{% url 'letter_preview' app.pk %}?police={{ current }}"></iframe>
+<p><a class="btn gray small" id="pvlink" href="{% url 'letter_preview' app.pk %}?police={{ current }}" target="_blank">Open preview in new tab</a></p></div>
+<script>
+const base="{% url 'letter_preview' app.pk %}";
+document.querySelectorAll('input[name=police]').forEach(r=>r.addEventListener('change',()=>{const u=base+'?police='+r.value;document.getElementById('pv').src=u;document.getElementById('pvlink').href=u;}));
+</script>{% endblock %}

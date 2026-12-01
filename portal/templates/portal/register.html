@@ -1,0 +1,36 @@
+{% extends 'portal/base.html' %}{% block title %}Registration – RPSA{% endblock %}{% block content %}
+<div class="card formcard"><h2>Applicant Registration / आवेदक पंजीकरण</h2>
+<div class="msg" style="font-weight:500">नाम, पद और पता <b>English और हिन्दी दोनों</b> में भरना ज़रूरी है — English वाले खाने में English और हिन्दी वाले खाने में देवनागरी में लिखें।
+Fill name, designation and address in <b>both</b> English and Hindi. <span class="help">(Hindi typing: Windows key + Space → Hindi keyboard, या Google Input Tools.)</span></div>
+<form method="post" enctype="multipart/form-data">{% csrf_token %}{{ form.non_field_errors }}
+<fieldset><legend>लॉगिन विवरण · Login details</legend><div class="grid">
+{% include 'portal/_field.html' with f=form.username %}<div></div>
+{% include 'portal/_field.html' with f=form.password %}{% include 'portal/_field.html' with f=form.confirm_password %}</div></fieldset>
+<fieldset><legend>व्यक्तिगत विवरण · Personal details</legend><div class="grid">
+{% include 'portal/_field.html' with f=form.name_en %}{% include 'portal/_field.html' with f=form.name_hi %}
+{% include 'portal/_field.html' with f=form.designation_en %}{% include 'portal/_field.html' with f=form.designation_hi %}</div></fieldset>
+<fieldset><legend>पता · Address</legend><div class="grid">
+{% include 'portal/_field.html' with f=form.address_en %}{% include 'portal/_field.html' with f=form.address_hi %}
+{% include 'portal/_field.html' with f=form.state %}<div></div>
+{% include 'portal/_field.html' with f=form.district %}{% include 'portal/_field.html' with f=form.tehsil help="पहले जिला चुनें, फिर तहसील की सूची आएगी। / Choose the district first." %}
+{% include 'portal/_field.html' with f=form.pincode %}{% include 'portal/_field.html' with f=form.mobile %}</div></fieldset>
+<fieldset><legend>फोटो · Photo</legend>
+{% include 'portal/_field.html' with f=form.photo help="JPG/PNG, max 2 MB, पासपोर्ट साइज़ फोटो, चेहरा साफ़ दिखे। / Passport style, face clear." %}</fieldset>
+<p style="margin-top:20px"><button class="btn" style="min-width:240px">Submit Application / आवेदन जमा करें</button></p></form></div>
+{{ tehsils|json_script:"tehsil-data" }}
+<script>
+const T=JSON.parse(document.getElementById('tehsil-data').textContent);
+const d=document.getElementById('id_district');
+const keep=document.getElementById('id_tehsil').value;
+let sel=document.createElement('select');sel.id='id_tehsil';sel.name='tehsil';sel.required=true;
+document.getElementById('id_tehsil').replaceWith(sel);
+function fill(pick){
+  const list=T[d.value]||[];
+  sel.disabled=!d.value;
+  sel.innerHTML='<option value="">'+(d.value?'— Select tehsil / तहसील चुनें —':'— पहले जिला चुनें / Select district first —')+'</option>'
+    +list.map(t=>`<option value="${t[0]}">${t[0]} / ${t[1]}</option>`).join('');
+  if(pick)sel.value=pick;
+}
+d.addEventListener('change',()=>fill(''));fill(keep);
+for(const id of['id_pincode','id_mobile'])document.getElementById(id).addEventListener('input',e=>e.target.value=e.target.value.replace(/\D/g,''));
+</script>{% endblock %}

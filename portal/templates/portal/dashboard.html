@@ -1,0 +1,23 @@
+{% extends 'portal/base.html' %}{% block title %}My Application – RPSA{% endblock %}{% block content %}
+<div class="page-title"><h1>My Application</h1><p>नमस्ते, {{ app.name_hi }}</p></div>
+<div class="card"><h2>Status <span class="badge {{ app.status }}">{{ app.get_status_display }}</span></h2>
+<ol class="stepper">
+<li class="done">पंजीकरण<br>Registered</li>
+<li class="{% if app.status == 'APPROVED' %}done{% elif app.status == 'REJECTED' %}bad{% else %}now{% endif %}">{% if app.status == 'REJECTED' %}अस्वीकृत<br>Rejected{% else %}जाँच<br>Under review{% endif %}</li>
+<li class="{% if app.status == 'APPROVED' %}done{% endif %}">स्वीकृत · पहचान पत्र<br>ID card</li>
+<li class="{% if app.letter_issued %}done{% endif %}">नियुक्ति पत्र<br>Appointment letter</li></ol>
+{% if app.status == 'REJECTED' %}<div class="msg error"><b>Reason:</b> {{ app.reject_reason }}</div>{% endif %}
+{% if app.status == 'APPROVED' %}<p>Card No: <b>{{ app.card_no_display }}</b> · Issued {{ app.issue_date|date:"d/m/Y" }}</p>
+<div class="bar"><a class="btn green" href="{% url 'card_download' app.pk %}">Download ID Card (PDF)</a>
+{% if app.letter_issued %}<a class="btn green" href="{% url 'letter_download' app.pk %}">Download Niyukti Patra (PDF)</a>{% endif %}</div>
+{% elif app.status == 'PENDING' %}<p class="help">आपका आवेदन जाँच में है। स्वीकृति के बाद ही पहचान पत्र डाउनलोड हो सकेगा। / Your final ID card can be downloaded only after approval.</p>{% endif %}</div>
+<div class="card"><h2>Submitted details</h2><div class="detail"><img src="{{ app.photo.url }}" alt="photo"><dl>
+<dt>Name / नाम</dt><dd>{{ app.name_en }}<br>{{ app.name_hi }}</dd>
+<dt>Designation / पद</dt><dd>{{ app.designation_en }}<br>{{ app.designation_hi }}</dd>
+<dt>Address / पता</dt><dd>{{ app.address_en }}<br>{{ app.address_hi }}</dd>
+<dt>District / जिला</dt><dd>{{ app.district }} / {{ app.district_hi }}</dd>
+<dt>Tehsil / तहसील</dt><dd>{{ app.tehsil }} / {{ app.tehsil_hi }}</dd>
+<dt>PIN code</dt><dd>{{ app.pincode }}</dd><dt>Mobile</dt><dd>{{ app.mobile }}</dd>
+<dt>Registered</dt><dd>{{ app.created_at|date:"d/m/Y" }}</dd></dl></div></div>
+<div class="card"><h2>ID Card Preview</h2><iframe src="{% url 'card_preview' app.pk %}"></iframe>
+<p><a class="btn gray small" href="{% url 'card_preview' app.pk %}" target="_blank">Open preview in new tab</a></p></div>{% endblock %}

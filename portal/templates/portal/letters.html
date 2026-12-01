@@ -1,0 +1,15 @@
+{% extends 'portal/base.html' %}{% block title %}Niyukti Patra – RPSA{% endblock %}{% block content %}
+<div class="page-title"><h1>Niyukti Patra / नियुक्ति पत्र</h1><p>Approved applicants only</p></div>
+<div class="stats" style="grid-template-columns:repeat(3,1fr)">
+<a class="stat {% if not status %}on{% endif %}" href="?"><b>{{ counts.all }}</b><span>Approved applicants</span></a>
+<a class="stat p {% if status == 'pending' %}on{% endif %}" href="?status=pending"><b>{{ counts.pending }}</b><span>Not issued</span></a>
+<a class="stat a {% if status == 'issued' %}on{% endif %}" href="?status=issued"><b>{{ counts.issued }}</b><span>Issued</span></a></div>
+<div class="card"><p class="help" style="margin-top:0">Issue the letter when you want to give it; the applicant can download it only after you issue it.</p>
+<form method="get" class="filters"><input type="hidden" name="status" value="{{ status }}"><input name="q" value="{{ q }}" placeholder="Search name / mobile / district"><button class="btn">Search</button></form>
+<div class="tablewrap"><table class="stack"><tr><th>Photo</th><th>Name</th><th>Designation</th><th>District</th><th>Card no.</th><th>Letter</th><th>Actions</th></tr>
+{% for a in page %}<tr><td class="nolabel"><img class="thumb" src="{{ a.photo.url }}" alt=""></td><td data-label="Name"><b>{{ a.name_en }}</b><br><small>{{ a.name_hi }}</small></td>
+<td data-label="Designation">{{ a.designation_en }}</td><td data-label="District">{{ a.district }} / {{ a.district_hi }}</td><td data-label="Card no.">{{ a.card_no_display }}</td>
+<td data-label="Letter">{% if a.letter_issued %}<span class="badge APPROVED">Issued</span><br><small>{{ a.letter_ref }}</small>{% else %}<span class="badge PENDING">Not issued</span>{% endif %}</td>
+<td data-label="Actions"><a href="{% url 'letter_issue' a.pk %}">{% if a.letter_issued %}Change{% else %}Generate{% endif %}</a> · <a href="{% url 'letter_preview' a.pk %}" target="_blank">Preview</a>{% if a.letter_issued %} · <a href="{% url 'letter_download' a.pk %}">Download</a>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="7">No approved applicants yet.</td></tr>{% endfor %}</table></div>
+<p class="help" style="margin-top:12px">{% if page.has_previous %}<a href="?{{ qs }}&page={{ page.previous_page_number }}">&laquo; Prev</a>{% endif %} Page {{ page.number }} of {{ page.paginator.num_pages }} {% if page.has_next %}<a href="?{{ qs }}&page={{ page.next_page_number }}">Next &raquo;</a>{% endif %}</p></div>{% endblock %}

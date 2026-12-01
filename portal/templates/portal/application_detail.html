@@ -1,0 +1,15 @@
+{% extends 'portal/base.html' %}{% block title %}{{ app.name_en }} – RPSA{% endblock %}{% block content %}
+<div class="page-title"><h1>{{ app.name_en }}</h1><span class="badge {{ app.status }}">{{ app.get_status_display }}</span></div>
+<div class="card"><div class="detail"><img src="{{ app.photo.url }}" alt="photo"><dl>
+<dt>Username</dt><dd>{{ app.user.username }}</dd>
+<dt>Name / नाम</dt><dd>{{ app.name_en }} / {{ app.name_hi }}</dd><dt>Designation / पद</dt><dd>{{ app.designation_en }} / {{ app.designation_hi }}</dd>
+<dt>Address / पता</dt><dd>{{ app.address_en }}<br>{{ app.address_hi }}</dd><dt>District / जिला</dt><dd>{{ app.district }} / {{ app.district_hi }}</dd>
+<dt>Tehsil / तहसील</dt><dd>{{ app.tehsil }} / {{ app.tehsil_hi }}</dd><dt>State</dt><dd>{{ app.state }}</dd>
+<dt>PIN / Mobile</dt><dd>{{ app.pincode }} / {{ app.mobile }}</dd><dt>Registered</dt><dd>{{ app.created_at }}</dd>
+<dt>Card no.</dt><dd>{{ app.card_no_display }}</dd>{% if app.reject_reason %}<dt>Reject reason</dt><dd>{{ app.reject_reason }}</dd>{% endif %}</dl></div>
+<div class="bar" style="margin-top:18px">{% if app.status != 'APPROVED' %}<form method="post" action="{% url 'approve' app.pk %}" style="display:inline">{% csrf_token %}<button class="btn green">Approve</button></form>{% endif %}
+{% if app.status == 'APPROVED' %}<a class="btn green" href="{% url 'card_download' app.pk %}">Download ID Card</a><a class="btn gray" href="{% url 'letter_issue' app.pk %}">Niyukti Patra</a>{% endif %}
+<a class="btn gray" href="{% url 'approver_dashboard' %}">Back</a></div>
+{% if app.status != 'APPROVED' %}<form method="post" action="{% url 'reject' app.pk %}" style="margin-top:8px">{% csrf_token %}<label>Rejection reason / अस्वीकृति का कारण</label>{{ form.reason }}<p><button class="btn ghost">Reject</button></p></form>{% endif %}</div>
+<div class="card"><h2>ID Card Preview</h2><iframe src="{% url 'card_preview' app.pk %}"></iframe>
+<p><a class="btn gray small" href="{% url 'card_preview' app.pk %}" target="_blank">Open preview in new tab</a></p></div>{% endblock %}

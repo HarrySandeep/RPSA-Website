@@ -1,0 +1,17 @@
+{% extends 'portal/base.html' %}{% block title %}Approver Dashboard – RPSA{% endblock %}{% block content %}
+<div class="page-title"><h1>Main Approver Dashboard</h1><p>आवेदनों की जाँच व स्वीकृति</p></div>
+<div class="stats">
+<a class="stat {% if not status %}on{% endif %}" href="?"><b>{{ total }}</b><span>All applications</span></a>
+<a class="stat p {% if status == 'PENDING' %}on{% endif %}" href="?status=PENDING"><b>{{ counts.PENDING }}</b><span>Pending</span></a>
+<a class="stat a {% if status == 'APPROVED' %}on{% endif %}" href="?status=APPROVED"><b>{{ counts.APPROVED }}</b><span>Approved</span></a>
+<a class="stat r {% if status == 'REJECTED' %}on{% endif %}" href="?status=REJECTED"><b>{{ counts.REJECTED }}</b><span>Rejected</span></a></div>
+<div class="card">
+<div class="bar"><a class="btn green" href="{% url 'all_cards_pdf' %}">Download all approved cards</a><a class="btn green" href="{% url 'export_excel' %}{% if qs %}?{{ qs }}{% endif %}" title="Excel with every applicant's record (current filters apply)">Download Excel{% if not qs %} (all){% endif %}</a><a class="btn gray" href="{% url 'letters' %}">Niyukti Patra</a>
+<a class="btn gray" href="/admin/portal/cardsettings/">Seal &amp; signature / Notice</a><a class="btn gray" href="/admin/portal/tehsil/">Tehsils</a></div>
+<form method="get" class="filters"><input type="hidden" name="status" value="{{ status }}"><input name="q" value="{{ q }}" placeholder="Search name / mobile / username / designation">
+<select name="district"><option value="">All districts</option>{% for d in districts %}<option value="{{ d }}" {% if d == district %}selected{% endif %}>{{ d }}</option>{% endfor %}</select><button class="btn">Search</button></form>
+<div class="tablewrap"><table class="stack"><tr><th>Photo</th><th>Name</th><th>Designation</th><th>Address</th><th>District / Tehsil</th><th>Mobile</th><th>Date</th><th>Status</th><th>Actions</th></tr>
+{% for a in page %}<tr><td class="nolabel"><img class="thumb" src="{{ a.photo.url }}" alt=""></td><td data-label="Name"><b>{{ a.name_en }}</b><br><small>{{ a.name_hi }}</small></td><td data-label="Designation">{{ a.designation_en }}</td><td data-label="Address" style="max-width:200px">{{ a.address_en|truncatechars:60 }}</td><td data-label="District / Tehsil">{{ a.district }} / {{ a.district_hi }}<br><small>{{ a.tehsil }} / {{ a.tehsil_hi }}</small></td>
+<td data-label="Mobile">{{ a.mobile }}</td><td data-label="Date">{{ a.created_at|date:"d/m/Y" }}</td><td data-label="Status"><span class="badge {{ a.status }}">{{ a.get_status_display }}</span>{% if a.card_number %}<br><small>{{ a.card_no_display }}</small>{% endif %}</td>
+<td data-label="Actions"><a href="{% url 'application_detail' a.pk %}">View</a> · <a href="{% url 'card_preview' a.pk %}" target="_blank">Preview</a></td></tr>{% empty %}<tr><td colspan="9">No applications.</td></tr>{% endfor %}</table></div>
+<p class="help" style="margin-top:12px">{% if page.has_previous %}<a href="?{{ qs }}&page={{ page.previous_page_number }}">&laquo; Prev</a>{% endif %} Page {{ page.number }} of {{ page.paginator.num_pages }} {% if page.has_next %}<a href="?{{ qs }}&page={{ page.next_page_number }}">Next &raquo;</a>{% endif %}</p></div>{% endblock %}
